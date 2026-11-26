@@ -504,6 +504,9 @@
       .rail button span {
         font-size: 21px;
       }
+      .component-panel-toggle {
+        display: none;
+      }
       .settings {
         display: none;
       }
@@ -590,15 +593,8 @@
         .app {
           grid-template-columns: 1fr;
         }
-        .sidebar {
-          display: none;
-        }
         .workspace {
-          grid-template-columns: 1fr;
           margin: 0 8px;
-        }
-        .library {
-          min-height: 400px;
         }
         .toolbar {
           margin: 8px;
@@ -747,23 +743,6 @@
         .main {
           height: auto;
           overflow: visible;
-        }
-        .workspace {
-          height: auto;
-          min-height: 700px;
-          display: flex;
-          flex-direction: column;
-        }
-        .canvas-panel {
-          height: 60vh;
-          min-height: 420px;
-        }
-        .library {
-          height: 48vh;
-          min-height: 330px;
-        }
-        .library-main {
-          overflow-y: auto;
         }
         .topblank {
           flex-basis: 30px;
@@ -943,7 +922,7 @@
         transition:
           width 0.22s ease,
           min-width 0.22s ease,
-          transform 0.22s ease;
+          box-shadow 0.22s ease;
         background: #fff;
         border-right: 1px solid #efefef;
         z-index: 40;
@@ -1102,75 +1081,26 @@
         align-items: center;
         padding: 0 18px;
       }
-      .mobile-menu-btn {
-        display: none;
-        width: 40px;
-        height: 40px;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        color: #212121;
-        align-items: center;
-        justify-content: center;
-      }
-      .mobile-menu-btn:hover,
-      .mobile-menu-btn:focus-visible {
-        background: #eef7f7;
-        color: #066a71;
-      }
       .sidebar-backdrop {
         display: none;
       }
 
-      @media (max-width: 760px) {
-        html,
-        body {
-          height: 100%;
-          overflow: hidden;
-        }
-        .app {
-          height: 100dvh;
-          overflow: hidden;
-        }
+      @media (width < 600px) {
         .sidebar {
-          display: flex;
           position: fixed;
           inset: 0 auto 0 0;
-          width: min(240px, calc(100vw - 48px));
-          min-width: min(240px, calc(100vw - 48px));
-          height: 100dvh;
-          transform: translateX(-100%);
+          width: min(var(--sidebar-width), calc(100vw - 48px));
+          min-width: min(var(--sidebar-width), calc(100vw - 48px));
+        }
+        .sidebar:not(.collapsed) {
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
         }
         .sidebar.collapsed {
-          width: min(240px, calc(100vw - 48px));
-          min-width: min(240px, calc(100vw - 48px));
+          width: var(--sidebar-collapsed-width);
+          min-width: var(--sidebar-collapsed-width);
         }
-        .sidebar.mobile-open {
-          transform: translateX(0);
-        }
-        .sidebar.mobile-open .brand-text,
-        .sidebar.collapsed.mobile-open .brand-text {
-          display: block;
-        }
-        .sidebar.mobile-open .brand {
-          padding-left: 24px;
-          padding-right: 24px;
-        }
-        .sidebar.mobile-open .nav,
-        .sidebar.mobile-open .bottom-nav {
-          padding-left: 24px;
-          padding-right: 24px;
-          align-items: stretch;
-        }
-        .sidebar.mobile-open .nav-item {
-          width: 192px;
-          justify-content: flex-start;
-          gap: 10px;
-          padding: 0 12px;
-        }
-        .sidebar.mobile-open .nav-label {
-          display: inline;
+        .main {
+          margin-left: var(--sidebar-collapsed-width);
         }
         .sidebar-backdrop {
           display: block;
@@ -1188,6 +1118,18 @@
           opacity: 1;
           visibility: visible;
         }
+      }
+
+      @media (max-width: 760px) {
+        html,
+        body {
+          height: 100%;
+          overflow: hidden;
+        }
+        .app {
+          height: 100dvh;
+          overflow: hidden;
+        }
         .main {
           width: 100%;
           height: 100dvh;
@@ -1197,23 +1139,76 @@
           height: 56px;
           min-height: 56px;
         }
-        .mobile-menu-btn {
-          display: inline-flex;
-        }
         .workspace {
-          height: auto;
-          min-height: 700px;
+          --component-rail-width: 58px;
+          flex: 0 0 auto;
+          grid-template-columns: minmax(0, 1fr) var(--component-rail-width);
+          grid-template-rows: minmax(0, 1fr);
+          height: max(420px, 60vh);
+          min-height: 0;
+        }
+        .workspace.component-panel-open {
+          grid-template-columns: minmax(0, 1fr) min(280px, calc(100% - 76px));
+        }
+        .workspace .library {
+          position: relative;
+        }
+        .workspace .rail {
+          width: var(--component-rail-width);
+        }
+        .workspace .library-main {
+          min-height: 0;
+          padding: 12px;
+          overflow-wrap: anywhere;
+        }
+        .workspace:not(.component-panel-open) .library-main {
+          display: none;
+        }
+        .workspace .component-panel-toggle {
+          display: grid;
+          place-items: center;
+          position: absolute;
+          z-index: 2;
+          bottom: 32px;
+          left: 0;
+          transform: translateX(-50%);
+          width: 36px;
+          height: 36px;
+          padding: 0;
+          border: 1px solid var(--line);
+          border-radius: 50%;
+          background: #fff;
+          color: #35454c;
+          font: 700 22px/1 Arial, sans-serif;
+          box-shadow: 0 2px 8px #0002;
+        }
+        .workspace .component-panel-toggle:hover {
+          background: #eef7f7;
+        }
+        .workspace .component-panel-toggle:focus-visible {
+          outline: 2px solid #066a71;
+          outline-offset: 2px;
+        }
+        .workspace .canvas-tools {
+          flex: 0 0 auto;
+          justify-content: flex-start;
+          gap: 4px;
+          padding: 0 4px;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+        .workspace .canvas-tools button {
+          flex-shrink: 0;
+          padding-inline: 7px;
+        }
+        .workspace .canvas-scroll {
+          min-height: 0;
+        }
+        .workspace .email {
+          min-width: 320px;
         }
         .toolbar {
           margin-top: 8px;
-        }
-        .canvas-panel {
-          height: 60vh;
-          min-height: 420px;
-        }
-        .library {
-          height: 48vh;
-          min-height: 330px;
         }
         .footer {
           padding-bottom: max(8px, env(safe-area-inset-bottom));
@@ -1380,6 +1375,8 @@
             type="button"
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
+            aria-controls="sidebar"
+            aria-expanded="true"
           >
             <span
               class="material-symbols-outlined"
@@ -1437,18 +1434,7 @@
       ></div>
       <main class="main">
         <div class="topblank">
-          <button
-            class="mobile-menu-btn"
-            id="mobileMenuBtn"
-            type="button"
-            aria-label="Open navigation menu"
-            aria-controls="sidebar"
-            aria-expanded="false"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true"
-              >menu</span
-            ></button
-          ><a class="back-link" href="mvp_app_content.html"
+          <a class="back-link" href="mvp_app_content.html"
             ><span class="material-symbols-outlined" aria-hidden="true"
               >arrow_back</span
             ><span>Back to Newsletters</span></a
@@ -1490,7 +1476,7 @@
           ><button class="btn secondary" id="save">Save</button
           ><button class="btn cancel-action" id="cancel">Cancel</button>
         </div>
-        <div class="workspace">
+        <div class="workspace" id="workspace">
           <section class="canvas-panel" id="canvas-panel">
             <div class="canvas-tools">
               <span class="preview-label">Preview:</span
@@ -1538,18 +1524,23 @@
               </div>
             </div>
           </section>
-          <aside class="library">
-            <div class="library-main">
+          <aside class="library" aria-label="Newsletter components">
+            <button
+              class="component-panel-toggle"
+              id="componentPanelToggle"
+              type="button"
+              aria-controls="componentPanel"
+              aria-expanded="false"
+              aria-label="Show components panel"
+              title="Show components panel"
+            >
+              <span aria-hidden="true">«</span>
+            </button>
+            <div class="library-main" id="componentPanel">
               <div id="catalog">
                 <h3>Design System Components</h3>
                 <p class="hint">
-                  Components are organized in newsletter reading order. Drag or
-                  click to insert, then edit on the canvas or in Properties.
-                </p>
-                <p class="hint">
-                  Drag components onto the canvas, or click to add. Only
-                  approved KeelWorks components are available. Select a block to
-                  adjust alignment, palette colors, or upload images and icons.
+                  Drag a component here or click one to add it.
                 </p>
                 <div class="tiles" id="tiles"></div>
                 <p class="hint" style="margin-top: 20px">
@@ -1567,7 +1558,7 @@
                   id="remove"
                   style="margin-top: 18px"
                 >
-                  Remove component
+                  Add component
                 </button>
               </div>
               <div class="settings" id="bodySettings">
@@ -1785,7 +1776,7 @@
             "button",
           ],
         ],
-        ["Closing sections", ["donation", "footer"]],
+        ["Donation & Footer", ["donation", "footer"]],
       ];
       const iconOverrides = {
         image: "image_inset",
@@ -2749,9 +2740,29 @@
         );
         $("catalog").style.display = name === "catalog" ? "block" : "none";
       }
-      document
-        .querySelectorAll(".rail button")
-        .forEach((b) => (b.onclick = () => tab(b.dataset.tab)));
+      const compactWorkspace = window.matchMedia("(max-width: 760px)");
+      const componentPanelToggle = $("componentPanelToggle");
+
+      function setComponentPanelOpen(open) {
+        $("workspace").classList.toggle("component-panel-open", open);
+        componentPanelToggle.setAttribute("aria-expanded", String(open));
+        componentPanelToggle.title = open
+          ? "Hide components panel"
+          : "Show components panel";
+        componentPanelToggle.setAttribute("aria-label", componentPanelToggle.title);
+        componentPanelToggle.firstElementChild.textContent = open ? "»" : "«";
+      }
+      componentPanelToggle.onclick = () => {
+        setComponentPanelOpen(
+          componentPanelToggle.getAttribute("aria-expanded") === "false",
+        );
+      };
+      document.querySelectorAll(".rail button").forEach((button) => {
+        button.onclick = () => {
+          tab(button.dataset.tab);
+          if (compactWorkspace.matches) setComponentPanelOpen(true);
+        };
+      });
       $("dropzone").addEventListener("dragover", (e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = dragging?.id ? "move" : "copy";
@@ -3656,77 +3667,56 @@
       const sidebar = $("sidebar"),
         sidebarToggle = $("sidebarToggle"),
         toggleIcon = $("toggleIcon"),
-        mobileMenuBtn = $("mobileMenuBtn"),
-        sidebarBackdrop = $("sidebarBackdrop");
-      function mobileSidebarOpen() {
-        return sidebar?.classList.contains("mobile-open");
-      }
-      function setToggleState(collapsed) {
-        if (toggleIcon)
-          toggleIcon.textContent = collapsed
-            ? "arrow_menu_open"
-            : "arrow_menu_close";
-        if (sidebarToggle) {
-          sidebarToggle.title = collapsed
-            ? "Expand sidebar"
-            : "Collapse sidebar";
-          sidebarToggle.setAttribute("aria-label", sidebarToggle.title);
-        }
-        if (mobileMenuBtn)
-          mobileMenuBtn.setAttribute(
-            "aria-expanded",
-            mobileSidebarOpen() ? "true" : "false",
-          );
-      }
-      function openMobileSidebar() {
-        if (!sidebar || window.innerWidth > 760) return;
-        sidebar.classList.add("mobile-open");
-        sidebarBackdrop?.classList.add("visible");
-        document.body.classList.add("sidebar-mobile-open");
-        setToggleState(false);
-      }
-      function closeMobileSidebar() {
-        if (!sidebar) return;
-        sidebar.classList.remove("mobile-open");
-        sidebarBackdrop?.classList.remove("visible");
-        document.body.classList.remove("sidebar-mobile-open");
-        setToggleState(
-          window.innerWidth <= 760 || sidebar.classList.contains("collapsed"),
+        sidebarBackdrop = $("sidebarBackdrop"),
+        narrowSidebar = window.matchMedia("(width < 600px)");
+
+      let desktopSidebarCollapsed = false;
+      try {
+        desktopSidebarCollapsed =
+          localStorage.getItem("kwSidebarCollapsed") === "true";
+      } catch {}
+
+      function setSidebarCollapsed(collapsed) {
+        sidebar.classList.toggle("collapsed", collapsed);
+        sidebarBackdrop.classList.toggle(
+          "visible",
+          narrowSidebar.matches && !collapsed,
         );
+        toggleIcon.textContent = collapsed
+          ? "arrow_menu_open"
+          : "arrow_menu_close";
+        sidebarToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+        sidebarToggle.setAttribute("aria-label", sidebarToggle.title);
+        sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
       }
       function syncSidebar() {
-        if (!sidebar) return;
-        if (window.innerWidth <= 760) {
-          sidebar.classList.remove("collapsed");
-          closeMobileSidebar();
-        } else {
-          closeMobileSidebar();
-          const collapsed =
-            localStorage.getItem("kwSidebarCollapsed") === "true";
-          sidebar.classList.toggle("collapsed", collapsed);
-          setToggleState(collapsed);
-        }
+        setSidebarCollapsed(narrowSidebar.matches || desktopSidebarCollapsed);
       }
-      sidebarToggle?.addEventListener("click", () => {
-        if (window.innerWidth <= 760) {
-          closeMobileSidebar();
-          return;
-        }
-        const collapsed = sidebar.classList.toggle("collapsed");
-        localStorage.setItem("kwSidebarCollapsed", String(collapsed));
-        setToggleState(collapsed);
-      });
-      mobileMenuBtn?.addEventListener("click", () =>
-        mobileSidebarOpen() ? closeMobileSidebar() : openMobileSidebar(),
-      );
-      sidebarBackdrop?.addEventListener("click", closeMobileSidebar);
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && mobileSidebarOpen()) {
-          closeMobileSidebar();
-          mobileMenuBtn?.focus();
+      sidebarToggle.addEventListener("click", () => {
+        const collapsed = !sidebar.classList.contains("collapsed");
+        setSidebarCollapsed(collapsed);
+        if (!narrowSidebar.matches) {
+          desktopSidebarCollapsed = collapsed;
+          try {
+            localStorage.setItem("kwSidebarCollapsed", String(collapsed));
+          } catch {}
         }
       });
-      window.addEventListener("resize", syncSidebar);
+
+      function closeMobileSidebar() {
+        setSidebarCollapsed(true);
+        sidebarToggle.focus();
+      }
+      sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Escape" &&
+          sidebarBackdrop.classList.contains("visible")
+        ) {
+          closeMobileSidebar();
+        }
+      });
+      narrowSidebar.addEventListener("change", syncSidebar);
       syncSidebar();
     </script>
     <script>
